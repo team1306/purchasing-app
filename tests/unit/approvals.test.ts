@@ -32,7 +32,7 @@ test("increasing the quantity across the threshold resets every approval", () =>
     expect(createApprovers(getCost([part]), "u", null).map(a => a.requiredRole)).toEqual(low);
     const edited = createApprovers(getCost([{ ...part, ItemQuantity: 3 }]), "u", null);
     expect(edited.map(a => a.requiredRole)).toEqual(high);
-    expect(edited.every(a => !a.approved)).toBe(true);
+    expect(edited.some(a => a.approved)).toBe(false);
 });
 
 test.each([
