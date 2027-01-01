@@ -35,6 +35,8 @@ test("self-purchase requires both an eligible actor and an open order", () => {
     expect(canSelfPurchase("approved", "student", true)).toBe(true);
     expect(canSelfPurchase("approved", "student", false)).toBe(false);
     expect(canSelfPurchase("needsAproval", "mentor", false)).toBe(true);
+    expect(canSelfPurchase("approved", "mentorLead", false)).toBe(true);
+    expect(canSelfPurchase("needsAproval", "teamAdministrator", false)).toBe(true);
     expect(canSelfPurchase("purchased", "mentorLead", false)).toBe(false);
     expect(canSelfPurchase("rejected", "teamAdministrator", false)).toBe(false);
 });
