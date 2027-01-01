@@ -9,7 +9,7 @@ const high = ["studentLead", "mentorLead", "president"];
 
 test.each([
     [249.99, low], [250, low], [250.01, high],
-] as const)("creation and edit reset at $%s", (cost, roles) => {
+] as const)("generates pending approval slots at $%s", (cost, roles) => {
     expect(createApprovers(cost, "u", null)).toEqual(roles.map(requiredRole => ({
         requiredRole, approved: false, approver: "",
     })));
@@ -17,7 +17,7 @@ test.each([
 
 // 3 × $32.13 + $153.61 = $250.00, exactly at the lower-tier limit.
 test.each([[153.61, low], [153.62, high]] as const)(
-    "creation and edit use the total in cents for 3 × $32.13 plus $%s", (price, roles) => {
+    "approval eligibility uses the total in cents for 3 × $32.13 plus $%s", (price, roles) => {
         const items = [
             { ...item, ItemCost: 32.13, ItemQuantity: 3 },
             { ...item, id: "2", ItemCost: price, ItemQuantity: 1 },
@@ -42,12 +42,12 @@ test.each([false, true])("a stored president slot prevents student lead substitu
     expect(canApproveRole("president", "president", total, slots)).toBe(true);
 });
 
-test("increasing the quantity across the threshold resets every approval", () => {
+test("item quantity determines the approval tier for a $125 part", () => {
     const part = { ...item, ItemCost: 125 };
     expect(createApprovers(getCost([part]), "u", null).map(a => a.requiredRole)).toEqual(low);
-    const edited = createApprovers(getCost([{ ...part, ItemQuantity: 3 }]), "u", null);
-    expect(edited.map(a => a.requiredRole)).toEqual(high);
-    expect(edited.some(a => a.approved)).toBe(false);
+    const threeParts = createApprovers(getCost([{ ...part, ItemQuantity: 3 }]), "u", null);
+    expect(threeParts.map(a => a.requiredRole)).toEqual(high);
+    expect(threeParts.some(a => a.approved)).toBe(false);
 });
 
 test.each([

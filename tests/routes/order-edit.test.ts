@@ -98,6 +98,22 @@ test("editing an approved order to exactly $250 keeps the lower approval tier", 
   expect(saved?.approvers?.map(a => a.requiredRole)).toEqual(["studentLead", "mentor"]);
 });
 
+test("increasing quantity above $250 clears prior approvals and requires all three roles", async () => {
+  const part = { ...item, ItemCost: 125, ItemQuantity: 2 };
+  const existing = { ...order("approved"), cost: 250, items: [part] };
+  const updatedPart = { ...part, ItemQuantity: 3 };
+
+  const { response, saved } = await edit(existing, { items: [updatedPart] });
+
+  expect(response.status).toBe(200);
+  expect(saved).toMatchObject({ status: "needsAproval", cost: 375, items: [updatedPart] });
+  expect(saved?.approvers).toEqual([
+    { requiredRole: "studentLead", approved: false, approver: "" },
+    { requiredRole: "mentorLead", approved: false, approver: "" },
+    { requiredRole: "president", approved: false, approver: "" },
+  ]);
+});
+
 test("an edit cannot silently override a hold", async () => {
   const { response, saved } = await edit(order("needsAproval"), { status: "onHold", items });
   expect(response.status).toBe(400);
