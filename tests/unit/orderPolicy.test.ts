@@ -52,5 +52,5 @@ test.each([
     ["teamAdministrator", "programDirector", false],
     ["student", "unknown", false],
 ] as const)("%s eligibility for the %s slot", (actor, slot, allowed) => {
-    expect(canApproveRole(actor, slot, 251)).toBe(allowed);
+    expect(canApproveRole(actor, slot, 251, [{ requiredRole: slot }])).toBe(allowed);
 });

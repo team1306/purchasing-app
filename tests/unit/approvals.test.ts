@@ -22,10 +22,25 @@ test.each([[153.61, low], [153.62, high]] as const)(
             { ...item, ItemCost: 32.13, ItemQuantity: 3 },
             { ...item, id: "2", ItemCost: price, ItemQuantity: 1 },
         ];
-        expect(createApprovers(getCost(items), "u", null).map(a => a.requiredRole)).toEqual(roles);
-        expect(canApproveRole("president", "studentLead", getCost(items))).toBe(roles === low);
+        const total = getCost(items);
+        const slots = createApprovers(total, "u", null);
+        expect(slots.map(a => a.requiredRole)).toEqual(roles);
+        expect(canApproveRole("president", "studentLead", total, slots)).toBe(roles === low);
     },
 );
+
+test.each([false, true])("a stored president slot prevents student lead substitution (approved: %s)", approved => {
+    // Older orders could receive three slots before totals were rounded to cents.
+    const total = 3 * 32.13 + 153.61;
+    const slots = [
+        { requiredRole: "studentLead", approved: false },
+        { requiredRole: "mentorLead", approved: false },
+        { requiredRole: "president", approved },
+    ];
+    expect(canApproveRole("president", "studentLead", total, slots)).toBe(false);
+    expect(canApproveRole("studentLead", "studentLead", total, slots)).toBe(true);
+    expect(canApproveRole("president", "president", total, slots)).toBe(true);
+});
 
 test("increasing the quantity across the threshold resets every approval", () => {
     const part = { ...item, ItemCost: 125 };

@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
     }
 
     const total = Math.max(Number(purchase.cost), getCost(purchase.items ?? []));
-    if (!canApproveRole(actor.role, approvalRole, total)) {
+    if (!canApproveRole(actor.role, approvalRole, total, purchase.approvers)) {
         return NextResponse.json({ error: "Cannot approve this role" }, { status: 403 });
     }
 

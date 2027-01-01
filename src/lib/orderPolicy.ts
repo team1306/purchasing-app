@@ -41,7 +41,12 @@ export function canSelfPurchase(current: string, role: string, isRequestor: bool
   return eligible && (current === "approved" || current === "needsAproval");
 }
 
-export function canApproveRole(role: string, requiredRole: string, total: number) {
+export function canApproveRole(
+  role: string,
+  requiredRole: string,
+  total: number,
+  slots: readonly { requiredRole: string }[],
+) {
   if (role === "teamAdministrator") return ["mentor", "mentorLead", "studentLead", "president"].includes(requiredRole);
   switch (requiredRole) {
     case "mentor":
@@ -49,7 +54,10 @@ export function canApproveRole(role: string, requiredRole: string, total: number
     case "mentorLead":
       return role === "mentorLead" || role === "programDirector";
     case "studentLead":
-      return role === "studentLead" || (role === "president" && Number.isFinite(total) && !requiresTierTwoApproval(total));
+      if (role === "studentLead") return true;
+      // Older orders can require a president even when their total rounds to $250.
+      return role === "president" && Number.isFinite(total) && !requiresTierTwoApproval(total)
+        && !slots.some(slot => slot.requiredRole === "president");
     case "president":
       return role === "president";
     default:

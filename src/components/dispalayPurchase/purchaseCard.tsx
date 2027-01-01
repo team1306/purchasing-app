@@ -288,7 +288,7 @@ export default function Purchase({ id, itemName, cost, requestor, requestorId, c
 
     const approvalTotal = Math.max(Number(cost), calculatePrice(items));
     const nextApproval = approvers.find((approver) =>
-        !approver.approved && canApproveRole(userRole, approver.requiredRole, approvalTotal)
+        !approver.approved && canApproveRole(userRole, approver.requiredRole, approvalTotal, approvers)
     );
 
     async function approveNextRole() {
