@@ -1,5 +1,7 @@
 export const SPENT_STATUSES = ["purchased", "recived", "selfPurchased"];
 
+// Order costs can retain fractional cents from item totals and prorated fees.
+// Round each order to cents so the budget sums the amounts shown for individual orders.
 export function sumSpent(rows: { cost: number | string | null }[]) {
     const cents = rows.reduce((sum, row) => sum + Math.round(Number(row.cost ?? 0) * 100), 0);
     return cents / 100;

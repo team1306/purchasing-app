@@ -9,7 +9,7 @@ test("only the three stored spending statuses count", () => {
     expect(SPENT_STATUSES).toEqual(["purchased", "recived", "selfPurchased"]);
 });
 
-test("rounds individual rows to cents before summing", () => {
+test("sums order costs after rounding each to cents", () => {
     expect(sumSpent([])).toBe(0);
     expect(sumSpent([{ cost: "1.236" }, { cost: 1.236 }, { cost: null }])).toBe(2.48);
     expect(sumSpent([{ cost: 0.1 }, { cost: 0.2 }])).toBe(0.3);
