@@ -20,9 +20,13 @@ test("CSV items include quantities, unit prices and defaults", () => {
 });
 
 test.each([
-    ["mentorLead", "Lead Mentor"], ["mentor", "Mentor"], ["studentLead", "Student Lead"],
-    ["president", "President"], ["programDirector", "Program Director"],
-    ["nProgramDirector", "Expedite (Program Director)"], ["unknown", undefined],
+    ["mentorLead", "Lead Mentor"],
+    ["mentor", "Mentor"],
+    ["studentLead", "Student Lead"],
+    ["president", "President"],
+    ["programDirector", "Program Director"],
+    ["nProgramDirector", "Expedite (Program Director)"],
+    ["unknown", undefined],
 ] as const)("approval label for %s", (role, label) => expect(approvalRoleLabel(role)).toBe(label));
 
 test("pending notices list only outstanding roles in slot order", () => {
