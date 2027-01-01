@@ -51,6 +51,7 @@ test("creation requires truthy fields while editing allows zero", () => {
     expect(hasCategoryInputs("Parts", "", 1)).toBe(false);
     expect(hasCategoryInputs("Parts", "Build", 1)).toBe(true);
     expect(validEditedBudget(0)).toBe(true);
+    expect(validEditedBudget(-0)).toBe(true);
     expect(validEditedBudget(1.25)).toBe(true);
     for (const invalid of [-1, Infinity, NaN]) expect(validEditedBudget(invalid)).toBe(false);
 });
