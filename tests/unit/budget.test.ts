@@ -24,7 +24,10 @@ test("sums budgets and spending independently", () => {
 });
 
 test.each([
-    [200, 50, 25, 125, 63], [100, 80, 20, 0, 0], [100, 90, 20, -10, -10], [0, 0, 10, -10, 0],
+    [200, 50, 25, 125, 63],
+    [100, 80, 20, 0, 0],
+    [100, 90, 20, -10, -10],
+    [0, 0, 10, -10, 0],
 ])("balance for budget %s, spent %s and order %s", (budget, spent, order, balance, percent) => {
     expect(remainingBudget(budget, spent, order)).toBe(balance);
     expect(remainingPercent(budget, spent, order)).toBe(percent);
