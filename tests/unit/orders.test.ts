@@ -42,7 +42,7 @@ test("note changes are reported without including the note text", () => {
     expect(diffItems([item], [{ ...item, comments: "" }])).toEqual([]);
 });
 
-test.each(["http://example.org", " https://example.org/path "])("valid item link %s", link => {
+test.each(["http://example.org", " https://example.org/path ", "https://example.org/"])("valid item link %s", link => {
     expect(validateItem("Bolt", 0.01, 1, link)).toEqual({});
 });
 
@@ -51,7 +51,7 @@ test("item links currently accept dotted IPv4 hosts and reject IPv6 hosts", () =
     expect(isValidLink("http://[::1]")).toBe(false);
 });
 
-test.each(["", "bad", "ftp://example.org", "https://localhost", "http://.host", "https://host."])(
+test.each(["", "bad", "ftp://example.org", "https://localhost", "http://.host", "https://example.org."])(
     "invalid item link %s", link => expect(isValidLink(link)).toBe(false),
 );
 
