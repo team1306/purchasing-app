@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Tests
+
+Run `npm test` to run both Vitest suites or `npm run test:watch` while editing.
+The unit tests in `tests/unit` cover business rules. The route tests in
+`tests/routes` exercise order edits with mocked Supabase and Slack calls.
+Neither suite needs credentials, a dev server, or a database.
+
+CI runs `npm run test:coverage`, which runs both suites and writes
+`coverage/index.html`. The coverage thresholds of 90% statements and 85%
+branches apply only to the library modules listed in `vitest.config.mts`.
+
 ## Getting Started
 
 First, run the development server:
