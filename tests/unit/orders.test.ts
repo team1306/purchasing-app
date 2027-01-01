@@ -42,7 +42,7 @@ test("note changes are reported without including the note text", () => {
     expect(diffItems([item], [{ ...item, comments: "" }])).toEqual([]);
 });
 
-test.each(["http://example.com", " https://example.com/path "])("valid item link %s", link => {
+test.each(["http://example.org", " https://example.org/path "])("valid item link %s", link => {
     expect(validateItem("Bolt", 0.01, 1, link)).toEqual({});
 });
 
