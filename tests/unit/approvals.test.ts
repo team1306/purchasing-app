@@ -36,11 +36,16 @@ test("increasing the quantity across the threshold resets every approval", () =>
 });
 
 test.each([
-    [250, "president", "studentLead"], [251, "president", "president"],
-    [250, "mentorLead", "mentor"], [251, "mentorLead", "mentorLead"],
-    [250, "programDirector", "mentor"], [251, "programDirector", "mentorLead"],
-    [250, "mentor", "mentor"], [251, "mentor", null],
-    [251, "studentLead", "studentLead"], [250, "student", null],
+    [250, "president", "studentLead"],
+    [251, "president", "president"],
+    [250, "mentorLead", "mentor"],
+    [251, "mentorLead", "mentorLead"],
+    [250, "programDirector", "mentor"],
+    [251, "programDirector", "mentorLead"],
+    [250, "mentor", "mentor"],
+    [251, "mentor", null],
+    [251, "studentLead", "studentLead"],
+    [250, "student", null],
 ] as const)("requester at $%s with role %s", (total, role, expected) => {
     const slots = createApprovers(total, "u", role);
     expect(slots.filter(a => a.approved)).toEqual(expected ?
