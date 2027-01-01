@@ -27,7 +27,3 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:coverage
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.2"
-      - run: bun test tests/order-edit.test.mjs

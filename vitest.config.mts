@@ -4,7 +4,7 @@ export default defineConfig({
     resolve: { tsconfigPaths: true },
     test: {
         environment: "node",
-        include: ["tests/unit/**/*.test.ts"],
+        include: ["tests/**/*.test.ts"],
         coverage: {
             provider: "v8",
             include: [
