@@ -41,6 +41,7 @@ test("pending notices list only outstanding roles in slot order", () => {
 test("Slack escapes reserved characters and restricts link protocols", () => {
     expect(escapeSlack("<a>&")).toBe("&lt;a&gt;&amp;");
     expect(isHttpUrl("http://example.org")).toBe(true);
+    expect(isHttpUrl("https://example.org")).toBe(true);
     expect(isHttpUrl("ftp://example.org")).toBe(false);
     expect(isHttpUrl("bad")).toBe(false);
     expect(labelsForStatus("recived").status).toBe("Received");
