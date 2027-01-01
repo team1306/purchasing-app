@@ -72,10 +72,15 @@ test.each([
     expectOrderingLabel(blocks, expected);
 });
 
-test("ordering day and item buttons", () => {
+test("Slack keeps item rows and omits buttons for invalid or missing links", () => {
     const items = [item, { ...item, ItemLink: "bad" }, { ...item, ItemLink: "" }];
     const blocks = formatSlackBlocks({ ...order, items }, new Date("2026-01-08T18:00Z"));
     expectOrderingLabel(blocks, "Ready to Order");
+    const itemRows = blocks.filter(block =>
+        "fields" in block && Array.isArray(block.fields) &&
+        block.fields.some(field => field.text === `*${item.ItemName}* ×${item.ItemQuantity}`)
+    );
+    expect(itemRows).toHaveLength(items.length);
     expect(blocks.filter(block => "accessory" in block)).toMatchObject([
         { accessory: { url: item.ItemLink, action_id: "open_item_1" } },
     ]);
