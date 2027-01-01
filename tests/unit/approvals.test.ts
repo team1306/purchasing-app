@@ -55,7 +55,9 @@ test.each([
 const pending = "needsAproval";
 const empty = createApprovers(100, "a", null);
 const partial = createApprovers(100, "a", "studentLead");
-const complete = [partial[0], { ...partial[1], approved: true, approver: "b" }];
+const complete = partial.map(slot =>
+    slot.requiredRole === "mentor" ? { ...slot, approved: true, approver: "b" } : slot
+);
 
 test("only the final approval advances the order", () => {
     expect(approve(pending, empty, "studentLead", "a")).toEqual({
@@ -64,7 +66,7 @@ test("only the final approval advances the order", () => {
     expect(approve(pending, partial, "mentor", "b")).toEqual({
         updatedApprovers: complete, newStatus: "approved", allApproved: true,
     });
-    expect(empty[0].approved).toBe(false);
+    expect(empty.find(slot => slot.requiredRole === "studentLead")?.approved).toBe(false);
 });
 
 test("high-cost orders stay pending until all three roles approve", () => {
@@ -91,7 +93,9 @@ test("rejects repeat approvals, unmatched slots and noncanonical stages", () => 
 test.each([pending, "needsApproval", "approved"])("withdrawal from %s", status => {
     expect(withdraw(status, status === "approved" ? complete : partial, "studentLead", "a")).toEqual({
         newStatus: status === "approved" ? pending : status,
-        updatedApprovers: [empty[0], status === "approved" ? complete[1] : empty[1]],
+        updatedApprovers: (status === "approved" ? complete : empty).map(slot =>
+            slot.requiredRole === "studentLead" ? { ...slot, approved: false, approver: "" } : slot
+        ),
     });
 });
 
