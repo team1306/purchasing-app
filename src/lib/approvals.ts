@@ -26,6 +26,7 @@ export function createApprovers(totalCost: number, requestorId: string, requesto
   });
 }
 
+/** On success, the updated slots retain the order of the input slots. */
 export function approve(status: string, approvers: Approver[], approvalRole: string, approverUserId: string) {
     if (status !== "needsAproval") return "wrong-stage";
     if (!approvers.some(a => a.requiredRole === approvalRole && !a.approved)) return "no-slot";

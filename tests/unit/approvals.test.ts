@@ -69,6 +69,11 @@ test("only the final approval advances the order", () => {
     expect(empty.find(slot => slot.requiredRole === "studentLead")?.approved).toBe(false);
 });
 
+test("approval preserves the input slot order", () => {
+    const result = approve(pending, [...partial].reverse(), "mentor", "b");
+    expect(result).toMatchObject({ updatedApprovers: [...complete].reverse() });
+});
+
 test("high-cost orders stay pending until all three roles approve", () => {
     let slots = createApprovers(251, "u", null);
     for (const [index, role] of high.entries()) {
