@@ -46,6 +46,11 @@ test.each(["http://example.org", " https://example.org/path "])("valid item link
     expect(validateItem("Bolt", 0.01, 1, link)).toEqual({});
 });
 
+test("item links currently accept dotted IPv4 hosts and reject IPv6 hosts", () => {
+    expect(isValidLink("http://127.0.0.1")).toBe(true);
+    expect(isValidLink("http://[::1]")).toBe(false);
+});
+
 test.each(["", "bad", "ftp://example.org", "https://localhost", "http://.host", "https://host."])(
     "invalid item link %s", link => expect(isValidLink(link)).toBe(false),
 );
