@@ -15,6 +15,7 @@ test.each([
     })));
 });
 
+// 3 × $32.13 + $153.61 = $250.00, exactly at the lower-tier limit.
 test.each([[153.61, low], [153.62, high]] as const)(
     "creation and edit use the total in cents for 3 × $32.13 plus $%s", (price, roles) => {
         const items = [
