@@ -9,7 +9,7 @@ const second = { ...item, id: "2", ItemCost: 0.1, ItemQuantity: 3 };
 
 test("item totals multiply quantities without rounding each purchase", () => {
     expect(getCost([])).toBe(0);
-    expect(getCost([item, second])).toBeCloseTo(2.8);
+    expect(getCost([item, second])).toBeCloseTo(2.8, 4);
     expect(getCost([second])).toBe(0.1 * 3);
     expect(getCost([{ ...item, ItemCost: 1.234 }])).toBe(2.468);
 });
@@ -17,12 +17,12 @@ test("item totals multiply quantities without rounding each purchase", () => {
 test("partial ordering charges all lines and one fee without mutating the original", () => {
     const partial = bulkPurchase([item, second], ["2"], 1.5);
     expect(partial.allOrdered).toBe(false);
-    expect(partial.cost).toBeCloseTo(4.3);
+    expect(partial.cost).toBeCloseTo(4.3, 4);
     expect(partial.items.map(i => i.ordered)).toEqual([false, true]);
     expect(item.ordered).toBeUndefined();
     const complete = bulkPurchase(partial.items, ["1", "1"]);
     expect(complete.allOrdered).toBe(true);
-    expect(complete.cost).toBeCloseTo(2.8);
+    expect(complete.cost).toBeCloseTo(2.8, 4);
     expect(bulkPurchase([], [])).toEqual({ items: [], allOrdered: false, cost: 0 });
 });
 
