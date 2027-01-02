@@ -282,11 +282,11 @@ export async function PATCH(request: NextRequest) {
     const threadTs: string | null = existing["slack-thread-id"] ?? null;
 
     try {
-      let cachedEditorMention: string | null = null;
+      let cachedEditorName: string | null = null;
       let editorIsPurchaser = false;
 
-      async function getEditorMention(): Promise<string> {
-        if (cachedEditorMention) return cachedEditorMention;
+      async function getEditorName(): Promise<string> {
+        if (cachedEditorName) return cachedEditorName;
 
         const { data: userRow } = await supabase
           .from('users')
@@ -295,22 +295,22 @@ export async function PATCH(request: NextRequest) {
           .maybeSingle();
 
         editorIsPurchaser = userRow?.slack_userid?.trim() === purchaserSlackID;
-        cachedEditorMention = escapeSlack(userRow?.name ?? "Someone");
-        return cachedEditorMention;
+        cachedEditorName = escapeSlack(userRow?.name ?? "Someone");
+        return cachedEditorName;
       }
 
       const expiditeChanged = updateObj.expidited !== undefined && updateObj.expidited !== existing.expidited;
       const expiditeTransition = expiditeChanged ? String(updateObj.expidited) : null;
 
       if (expiditeTransition === "requested") {
-        const mention = await getEditorMention();
-        await postSlackThreadReply(`${mention} has requested this order to be expedited${editorIsPurchaser ? "" : ` <@${purchaserSlackID}>`}.`, threadTs);
+        const editorName = await getEditorName();
+        await postSlackThreadReply(`${editorName} has requested this order to be expedited${editorIsPurchaser ? "" : ` <@${purchaserSlackID}>`}.`, threadTs);
       } else if (expiditeTransition === "approved") {
-        const mention = await getEditorMention();
-        await postSlackThreadReply(`${mention} has expedited this order.`, threadTs);
+        const editorName = await getEditorName();
+        await postSlackThreadReply(`${editorName} has expedited this order.`, threadTs);
       } else if (expiditeTransition === "rejected") {
-        const mention = await getEditorMention();
-        await postSlackThreadReply(`${mention} has marked this order as expedited rejected.`, threadTs);
+        const editorName = await getEditorName();
+        await postSlackThreadReply(`${editorName} has marked this order as expedited rejected.`, threadTs);
       }
 
       const statusChanged = updateObj.status !== undefined && updateObj.status !== existing.status;
@@ -318,22 +318,22 @@ export async function PATCH(request: NextRequest) {
       const statusReasonText = reason !== undefined ? reason : existing.reason;
 
       if (statusTransition === "rejected") {
-        const mention = await getEditorMention();
+        const editorName = await getEditorName();
         const message = statusReasonText
-          ? `${mention} rejected this order: ${escapeSlack(String(statusReasonText))}`
-          : `${mention} rejected this order.`;
+          ? `${editorName} rejected this order: ${escapeSlack(String(statusReasonText))}`
+          : `${editorName} rejected this order.`;
         await postSlackThreadReply(message, threadTs);
       } else if (statusTransition === "onHold") {
-        const mention = await getEditorMention();
+        const editorName = await getEditorName();
         const message = statusReasonText
-          ? `${mention} put this order on hold: ${escapeSlack(String(statusReasonText))}`
-          : `${mention} put this order on hold.`;
+          ? `${editorName} put this order on hold: ${escapeSlack(String(statusReasonText))}`
+          : `${editorName} put this order on hold.`;
         await postSlackThreadReply(message, threadTs);
       } else if (statusTransition === "recived") {
-        const mention = await getEditorMention();
+        const editorName = await getEditorName();
         const message = statusReasonText
-          ? `${mention} marked this order as received: ${escapeSlack(String(statusReasonText))}`
-          : `${mention} marked this order as received.`;
+          ? `${editorName} marked this order as received: ${escapeSlack(String(statusReasonText))}`
+          : `${editorName} marked this order as received.`;
         await postSlackThreadReply(message, threadTs);
       }
 
@@ -365,11 +365,11 @@ export async function PATCH(request: NextRequest) {
       }
 
       if (bullets.length > 0) {
-        const editorMention = await getEditorMention();
+        const editorName = await getEditorName();
         const orderName = escapeSlack(String(updateObj.requestName ?? existing.requestName ?? "this order"));
 
         const message = [
-          `${editorMention} edited ${orderName},`,
+          `${editorName} edited ${orderName},`,
           ...bullets.map((bullet) => `• ${bullet}`),
         ].join("\n");
 

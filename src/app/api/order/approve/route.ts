@@ -178,13 +178,13 @@ export async function POST(request: NextRequest) {
             }
 
             const slackUserId = userRow?.slack_userid?.trim() || null;
-            const approverMention = escapeSlack(userRow?.name ?? "Someone");
+            const approverName = escapeSlack(userRow?.name ?? "Someone");
 
             const orderName = escapeSlack(purchase.requestName ?? "this order");
             const roleText = withArticle(formatRole(approvalRole));
 
             await postSlackThreadReply(
-                `${approverMention} has approved ${orderName} as ${roleText}.`,
+                `${approverName} has approved ${orderName} as ${roleText}.`,
                 threadTs
             );
 

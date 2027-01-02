@@ -104,7 +104,7 @@ export async function POST(request: Request) {
                 .eq('user_id', authData.user.id)
                 .maybeSingle();
 
-            const approverMention = escapeSlack(approverUser?.name ?? "An approver");
+            const approverName = escapeSlack(approverUser?.name ?? "An approver");
 
             const { data: requestorUser } = await supabase
                 .from('users')
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
             );
 
             await postSlackThreadReply(
-                `${approverMention} has withdrawn their approval.`,
+                `${approverName} has withdrawn their approval.`,
                 threadTs
             );
         } catch (err) {
