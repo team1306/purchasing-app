@@ -82,9 +82,7 @@ export async function DELETE(request: NextRequest) {
             console.error("Failed to look up deleting user:", deleterError.message);
         }
 
-        const deleterMention = deleterRow?.slack_userid
-            ? `<@${deleterRow.slack_userid.trim()}>`
-            : escapeSlack(deleterRow?.name ?? "Unknown user");
+        const deleterName = escapeSlack(deleterRow?.name ?? "Unknown user");
 
         if (threadTs) {
             const { data: requesterRow, error: requesterError } = await supabase
@@ -124,7 +122,7 @@ export async function DELETE(request: NextRequest) {
                 {
                     type: "context",
                     elements: [
-                        { type: "mrkdwn", text: `Deleted by ${deleterMention} on ${deletedDate}` },
+                        { type: "mrkdwn", text: `Deleted by ${deleterName} on ${deletedDate}` },
                     ],
                 },
             ];
@@ -132,7 +130,7 @@ export async function DELETE(request: NextRequest) {
             await updateSlackMessage(threadTs, blocks, `Deleted purchase request: ${title}`);
         }
 
-        await postSlackThreadReply(`${deleterMention} has deleted this order.`, threadTs);
+        await postSlackThreadReply(`${deleterName} has deleted this order.`, threadTs);
     } catch (err) {
         console.error("Slack notification failed:", err);
     }

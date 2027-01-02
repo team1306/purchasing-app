@@ -27,11 +27,11 @@ function escapeSlack(text: string): string {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function buildPurchasedBlocks(purchaserMention: string, orderName: string, orderNumber?: string) {
+function buildPurchasedBlocks(purchaserName: string, orderName: string, orderNumber?: string) {
     const blocks: any[] = [
         {
             type: "section",
-            text: { type: "mrkdwn", text: `${purchaserMention} has marked ${orderName} as purchased.` },
+            text: { type: "mrkdwn", text: `${purchaserName} has marked ${orderName} as purchased.` },
         },
     ];
 
@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Orders must still be approved to record a purchase' }, { status: 409 });
     }
 
-    let purchaserMention = "Someone";
+    let purchaserName = "Someone";
     try {
         const { data: authData } = await supabase.auth.getUser();
         const userId = authData?.user?.id;
@@ -123,8 +123,7 @@ export async function POST(request: NextRequest) {
                 .eq('user_id', userId)
                 .maybeSingle();
 
-            const slackUserId = userRow?.slack_userid?.trim() || null;
-            purchaserMention = slackUserId ? `<@${slackUserId}>` : escapeSlack(userRow?.name ?? "Someone");
+            purchaserName = escapeSlack(userRow?.name ?? "Someone");
         }
     } catch (err) {
         console.error("Failed to look up purchaser for Slack notification:", err);
@@ -195,8 +194,8 @@ export async function POST(request: NextRequest) {
     try {
         for (const order of newlyPurchased) {
             const orderName = escapeSlack(order.orderName);
-            const blocks = buildPurchasedBlocks(purchaserMention, orderName, order.orderNumber);
-            await postSlackThreadReply(blocks, `${purchaserMention} has marked ${orderName} as purchased.`, order.threadTs);
+            const blocks = buildPurchasedBlocks(purchaserName, orderName, order.orderNumber);
+            await postSlackThreadReply(blocks, `${purchaserName} has marked ${orderName} as purchased.`, order.threadTs);
         }
     } catch (err) {
     }

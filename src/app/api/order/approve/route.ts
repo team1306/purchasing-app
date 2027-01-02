@@ -178,15 +178,13 @@ export async function POST(request: NextRequest) {
             }
 
             const slackUserId = userRow?.slack_userid?.trim() || null;
-            const approverMention = slackUserId
-                ? `<@${slackUserId}>`
-                : escapeSlack(userRow?.name ?? "Someone");
+            const approverName = escapeSlack(userRow?.name ?? "Someone");
 
             const orderName = escapeSlack(purchase.requestName ?? "this order");
             const roleText = withArticle(formatRole(approvalRole));
 
             await postSlackThreadReply(
-                `${approverMention} has approved ${orderName} as ${roleText}.`,
+                `${approverName} has approved ${orderName} as ${roleText}.`,
                 threadTs
             );
 
@@ -194,9 +192,9 @@ export async function POST(request: NextRequest) {
                 const isExpidited = purchase.expidited === "approved";
 
                 const finalMessage = isAmazonVendor(String(purchase.vendor ?? ""))
-                    ? `This order has been approved and can be ordered now, <@${purchaserSlackID}>`
+                    ? `This order has been approved and can be ordered now${slackUserId === purchaserSlackID ? "" : `, <@${purchaserSlackID}>`}`
                     : isExpidited
-                    ? `This order has been expedited and can be ordered now <@${purchaserSlackID}>`
+                    ? `This order has been expedited and can be ordered now${slackUserId === purchaserSlackID ? "" : ` <@${purchaserSlackID}>`}`
                     : `This order has been approved, It can be ordered on ${getNextPurchaseDate()}`;
 
                 await postSlackThreadReply(finalMessage, threadTs);
