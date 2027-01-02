@@ -132,13 +132,12 @@ export async function POST(request: NextRequest) {
           if (purchaserUserId) {
             const { data: purchaserRow } = await supabase
               .from('users')
-              .select('slack_userid')
+              .select('name')
               .eq('user_id', purchaserUserId)
               .maybeSingle();
 
-            const slackUserId = purchaserRow?.slack_userid?.trim();
-            if (slackUserId && /^[UW][A-Z0-9]+$/.test(slackUserId)) {
-              reply = `Purchased by <@${slackUserId}>`;
+            if (purchaserRow?.name) {
+              reply = `Purchased by ${escapeSlack(purchaserRow.name)}`;
             }
           }
 

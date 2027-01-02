@@ -82,9 +82,7 @@ export async function DELETE(request: NextRequest) {
             console.error("Failed to look up deleting user:", deleterError.message);
         }
 
-        const deleterMention = deleterRow?.slack_userid
-            ? `<@${deleterRow.slack_userid.trim()}>`
-            : escapeSlack(deleterRow?.name ?? "Unknown user");
+        const deleterMention = escapeSlack(deleterRow?.name ?? "Unknown user");
 
         if (threadTs) {
             const { data: requesterRow, error: requesterError } = await supabase

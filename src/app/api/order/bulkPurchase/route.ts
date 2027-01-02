@@ -123,8 +123,7 @@ export async function POST(request: NextRequest) {
                 .eq('user_id', userId)
                 .maybeSingle();
 
-            const slackUserId = userRow?.slack_userid?.trim() || null;
-            purchaserMention = slackUserId ? `<@${slackUserId}>` : escapeSlack(userRow?.name ?? "Someone");
+            purchaserMention = escapeSlack(userRow?.name ?? "Someone");
         }
     } catch (err) {
         console.error("Failed to look up purchaser for Slack notification:", err);

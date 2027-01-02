@@ -283,6 +283,7 @@ export async function PATCH(request: NextRequest) {
 
     try {
       let cachedEditorMention: string | null = null;
+      let editorIsPurchaser = false;
 
       async function getEditorMention(): Promise<string> {
         if (cachedEditorMention) return cachedEditorMention;
@@ -293,8 +294,8 @@ export async function PATCH(request: NextRequest) {
           .eq('user_id', editorId)
           .maybeSingle();
 
-        const slackUserId = userRow?.slack_userid?.trim() || null;
-        cachedEditorMention = slackUserId ? `<@${slackUserId}>` : escapeSlack(userRow?.name ?? "Someone");
+        editorIsPurchaser = userRow?.slack_userid?.trim() === purchaserSlackID;
+        cachedEditorMention = escapeSlack(userRow?.name ?? "Someone");
         return cachedEditorMention;
       }
 
@@ -303,7 +304,7 @@ export async function PATCH(request: NextRequest) {
 
       if (expiditeTransition === "requested") {
         const mention = await getEditorMention();
-        await postSlackThreadReply(`${mention} has requested this order to be expedited <@${purchaserSlackID}>.`, threadTs);
+        await postSlackThreadReply(`${mention} has requested this order to be expedited${editorIsPurchaser ? "" : ` <@${purchaserSlackID}>`}.`, threadTs);
       } else if (expiditeTransition === "approved") {
         const mention = await getEditorMention();
         await postSlackThreadReply(`${mention} has expedited this order.`, threadTs);
